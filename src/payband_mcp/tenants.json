@@ -1,0 +1,58 @@
+{
+  "cars24": {
+    "board": "keka",
+    "tenant": "cars24"
+  },
+  "ihl": {
+    "board": "keka",
+    "tenant": "ihl"
+  },
+  "indiahealthlink": {
+    "board": "keka",
+    "tenant": "ihl"
+  },
+  "vwo": {
+    "board": "keka",
+    "tenant": "wingify"
+  },
+  "wingify": {
+    "board": "keka",
+    "tenant": "wingify"
+  },
+  "capitalone": {
+    "board": "workday",
+    "host": "capitalone.wd12.myworkdayjobs.com",
+    "tenant": "capitalone",
+    "site": "Capital_One"
+  },
+  "mastercard": {
+    "board": "workday",
+    "host": "mastercard.wd1.myworkdayjobs.com",
+    "tenant": "mastercard",
+    "site": "CorporateCareers"
+  },
+  "nike": {
+    "board": "workday",
+    "host": "nike.wd1.myworkdayjobs.com",
+    "tenant": "nike",
+    "site": "nke"
+  },
+  "paypal": {
+    "board": "workday",
+    "host": "paypal.wd1.myworkdayjobs.com",
+    "tenant": "paypal",
+    "site": "jobs"
+  },
+  "sony": {
+    "board": "workday",
+    "host": "sonyglobal.wd1.myworkdayjobs.com",
+    "tenant": "sonyglobal",
+    "site": "SonyGlobalCareers"
+  },
+  "target": {
+    "board": "workday",
+    "host": "target.wd5.myworkdayjobs.com",
+    "tenant": "target",
+    "site": "targetcareers"
+  }
+}

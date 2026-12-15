@@ -23,7 +23,7 @@ from typing import Any, Iterable
 
 import httpx
 
-from . import keka, money, selfhosted, smartrecruiters, workday
+from . import keka, money, registry, selfhosted, smartrecruiters, workday
 from . import __version__
 
 USER_AGENT = f"payband-mcp/{__version__} (+https://github.com/dheerajjha/payband-mcp)"
@@ -164,10 +164,19 @@ def _workday(slug: str, role: str = "") -> list[dict[str, Any]]:
     if "/" in slug or "://" in slug:
         tenant, site, host = workday.parse_spec(slug)
     else:
-        # A bare tenant is the common case, from both the automatic path and
-        # board="workday:nvidia". robots.txt names the site, so ask for it
-        # rather than making the caller look it up.
-        tenant, site, host = slug, "", None
+        # Check the verified tenant registry before probing robots.txt so
+        # companies whose tenant differs from their name (e.g. Sony ->
+        # sonyglobal) resolve directly without host discovery.
+        known = registry.lookup(slug, board="workday")
+        if known:
+            tenant = known["tenant"]
+            site = known["site"]
+            host = known.get("host")
+        else:
+            # A bare tenant is the common case, from both the automatic path and
+            # board="workday:nvidia". robots.txt names the site, so ask for it
+            # rather than making the caller look it up.
+            tenant, site, host = slug, "", None
     if not host or not site:
         host, site = workday.discover(tenant, USER_AGENT)
     out = []
@@ -416,6 +425,52 @@ def fetch_postings(
         except (selfhosted.SelfHostedNotFound, urllib.error.URLError,
                 json.JSONDecodeError, OSError):
             pass  # fall through to the boards rather than fail outright
+
+    # Verified Keka and Workday tenants: direct lookup without slug guessing or
+    # host discovery. Falls through on error so a stale entry cannot block the
+    # normal probing path.
+    for candidate in [company] + board_slugs(company):
+        known = registry.lookup(candidate)
+        if not known:
+            continue
+        if known["board"] == "keka":
+            target = (
+                f"{known['tenant']}/{known['portal']}"
+                if known.get("portal")
+                else known["tenant"]
+            )
+            try:
+                postings = _keka(target, role)
+            except (
+                BoardNotFound,
+                keka.KekaNotFound,
+                httpx.HTTPError,
+                json.JSONDecodeError,
+                OSError,
+            ):
+                break
+            if postings:
+                return f"keka:{target}", postings
+        elif known["board"] == "workday":
+            try:
+                spec = (
+                    f"https://{known['host']}/{known['site']}"
+                    if known.get("host")
+                    else f"{known['tenant']}/{known['site']}"
+                )
+                postings = _workday(spec, role)
+            except (
+                workday.WorkdayNotFound,
+                ValueError,
+                urllib.error.URLError,
+                json.JSONDecodeError,
+                OSError,
+            ):
+                break
+            if postings:
+                found = postings[0]["_detail"]
+                return f"workday:{found['tenant']}/{found['site']}", postings
+        break
 
     for name, loader in _BOARDS:
         if name not in _CHEAP:
