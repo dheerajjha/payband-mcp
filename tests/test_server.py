@@ -327,3 +327,55 @@ def test_bands_still_report_when_no_posting_states_an_interval(monkeypatch):
     assert sum(b["postings"] for b in out["by_level"].values()) == 2
     # Not left out of anything, so nothing to count as left out.
     assert out["interval_unstated_count"] == 0
+
+
+# --- levels: unmarked titles stay 'unspecified', never folded into 'mid' ----
+
+
+def test_unmarked_titles_go_to_unspecified_and_report_level_unstated_count(monkeypatch):
+    """Unmarked titles are kept visible under 'unspecified', not labelled 'mid'."""
+    out = _bands(monkeypatch, [
+        _priced("Software Engineer", 150_000, 190_000, "year", currency="USD"),
+        _priced("Backend Engineer", 150_000, 190_000, "year", currency="USD"),
+        _priced("Mid-Level Software Engineer", 140_000, 175_000, "year", currency="USD"),
+        _priced("Senior Software Engineer", 190_000, 240_000, "year", currency="USD"),
+    ])
+    assert set(out["by_level"]) == {"mid", "senior", "unspecified"}
+    assert out["by_level"]["mid"]["postings"] == 1
+    assert out["by_level"]["unspecified"]["postings"] == 2
+    assert out["level_unstated_count"] == 2
+    # Unspecified must not appear as a rung in level_steps.
+    assert out["level_steps"] == [
+        {"from": "mid", "to": "senior", "midpoint_increase_pct": 36.51}
+    ]
+
+
+def test_job_openings_and_publishes_no_range_carry_level_stated(monkeypatch):
+    from payband_mcp import ats
+
+    postings = [
+        _priced("Software Engineer", 150_000, 190_000, "year", currency="USD"),
+        _priced("Senior Software Engineer", 190_000, 240_000, "year", currency="USD"),
+        {
+            "title": "Forward Deployed Engineer",
+            "location": "Bengaluru, India",
+            "url": "u2",
+            "company": "Acme",
+            "board": "greenhouse",
+            "pay_known": True,
+            "pay": None,
+        },
+    ]
+    monkeypatch.setattr(ats, "fetch_postings", lambda c, b=None, role="": ("greenhouse:acme", [dict(p) for p in postings]))
+    monkeypatch.setattr(ats, "matching", lambda ps, role: ps)
+    monkeypatch.setattr(ats, "enrich_pay", lambda ps, limit=40: None)
+
+    openings = server.job_openings("Acme", "engineer")
+    by_title = {p["title"]: p for p in openings["postings"]}
+    assert (by_title["Software Engineer"]["level"], by_title["Software Engineer"]["level_stated"]) == ("unspecified", False)
+    assert (by_title["Senior Software Engineer"]["level"], by_title["Senior Software Engineer"]["level_stated"]) == ("senior", True)
+
+    bands = server.pay_bands("Acme", "engineer")
+    assert bands["level_unstated_count"] == 1
+    assert bands["publishes_no_range"][0]["level"] == "unspecified"
+    assert bands["publishes_no_range"][0]["level_stated"] is False

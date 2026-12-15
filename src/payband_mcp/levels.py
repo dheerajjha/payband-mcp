@@ -29,6 +29,14 @@ _RULES: list[tuple[str, re.Pattern[str]]] = [
     ("lead", re.compile(r"\b(lead|tech lead|tl)\b", re.I)),
     ("manager", re.compile(r"\b(manager|mgr|head of)\b", re.I)),
     ("senior", re.compile(r"\b(sr\.?|senior)\b|\b(iii|3)\b", re.I)),
+    # Match explicit mid-level markers without swallowing non-seniority
+    # phrases like "Mid-Market Account Executive" or "Mid-Atlantic".
+    ("mid", re.compile(
+        r"\bmid[- ]?level\b|\b(ii|2)\b"
+        r"|\bmid\b(?![- ]*(?:market|atlantic|west|east|size|cap|tier|term|year"
+        r"|range|point|way|stream|line|week|month|quarter|shift|day|night)\b)",
+        re.I,
+    )),
     ("junior", re.compile(r"\b(jr\.?|junior|associate|entry[- ]level|\bi\b|\b1\b)\b", re.I)),
 ]
 
@@ -44,7 +52,7 @@ ORDER = [
 
 
 def classify(title: str) -> str:
-    """Seniority marker in a title, or 'mid' when a title carries none.
+    """Seniority marker in a title, or 'unspecified' when a title carries none.
 
     Caveat worth passing on to whoever reads the output: some IC titles
     contain a seniority word that is really part of the role name --
@@ -57,7 +65,12 @@ def classify(title: str) -> str:
     for level, pattern in _RULES:
         if pattern.search(title):
             return level
-    return "mid"
+    return "unspecified"
+
+
+def is_stated(level: str) -> bool:
+    """Whether a classified level came from an explicit marker in the title."""
+    return bool(level) and level != "unspecified"
 
 
 def _round(value: float) -> float:
@@ -137,7 +150,10 @@ def level_steps(by_level: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     senior-over-mid step is a reasonable prior for the same company's step in
     a market that publishes nothing.
     """
-    present = [lvl for lvl in ORDER if lvl in by_level and by_level[lvl]]
+    present = [
+        lvl for lvl in ORDER
+        if lvl != "unspecified" and lvl in by_level and by_level[lvl]
+    ]
     steps = []
     for lower, upper in zip(present, present[1:]):
         a, b = by_level[lower]["typical"], by_level[upper]["typical"]
