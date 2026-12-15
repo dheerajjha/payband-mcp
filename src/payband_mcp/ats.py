@@ -23,7 +23,7 @@ from typing import Any, Iterable
 
 import httpx
 
-from . import keka, money, selfhosted, smartrecruiters, workday
+from . import keka, money, recruitee, selfhosted, smartrecruiters, workday
 from . import __version__
 
 USER_AGENT = f"payband-mcp/{__version__} (+https://github.com/dheerajjha/payband-mcp)"
@@ -249,18 +249,43 @@ def _keka(slug: str, role: str = "") -> list[dict[str, Any]]:
     return out
 
 
+def _recruitee(board: str) -> list[dict[str, Any]]:
+    data = _get(recruitee.BASE.format(board=board))
+    if not isinstance(data, dict):
+        raise BoardNotFound(board)
+    out = []
+    for offer in data.get("offers") or []:
+        if not isinstance(offer, dict):
+            continue
+        if offer.get("status", "published") != "published":
+            continue
+        loc = recruitee.location(offer)
+        out.append(
+            _posting(
+                offer.get("title"),
+                loc,
+                offer.get("careers_url") or offer.get("careers_apply_url") or "",
+                recruitee.pay(offer, loc),
+                offer.get("company_name") or board,
+                "recruitee",
+            )
+        )
+    return out
+
+
 _BOARDS = (
     ("greenhouse", _greenhouse),
     ("ashby", _ashby),
     ("lever", _lever),
     ("smartrecruiters", _smartrecruiters),
+    ("recruitee", _recruitee),
     ("keka", _keka),
     ("workday", _workday),
 )
 # Boards that answer with everything in one request, so guessing a slug
 # against them is cheap. Workday needs host discovery plus a search, so it is
 # only tried once these have all missed.
-_CHEAP = {"greenhouse", "ashby", "lever", "smartrecruiters", "keka"}
+_CHEAP = {"greenhouse", "ashby", "lever", "smartrecruiters", "recruitee", "keka"}
 
 
 def enrich_pay(postings: list[dict[str, Any]], limit: int = 40) -> int:
@@ -461,14 +486,16 @@ def fetch_postings(
             raise BoardNotFound(rejected.explain(company))
 
     raise BoardNotFound(
-        f"No public Greenhouse, Ashby, Lever, SmartRecruiters or Keka board found "
+        f"No public Greenhouse, Ashby, Lever, SmartRecruiters, Recruitee or Keka board found "
         f"for {company!r} "
         f"(tried slugs {board_slugs(company)}). Two common reasons: the board "
         f"token differs from the company name -- open their careers page and "
         f"read it out of the URL (job-boards.greenhouse.io/<slug>, "
         f"jobs.ashbyhq.com/<slug>, jobs.lever.co/<slug>, "
-        f"careers.smartrecruiters.com/<slug>, <tenant>.keka.com/careers), "
-        f"then pass board='greenhouse:<slug>' (or board='keka:<tenant>') -- "
+        f"careers.smartrecruiters.com/<slug>, <slug>.recruitee.com, "
+        f"<tenant>.keka.com/careers), "
+        f"then pass board='greenhouse:<slug>' (or board='recruitee:<slug>', "
+        f"board='keka:<tenant>') -- "
         f"or the employer self-hosts and is on "
         f"none of these boards, which is the case for Google, Meta, Amazon "
         f"and Apple. Workday tenants are found automatically, but only under "
