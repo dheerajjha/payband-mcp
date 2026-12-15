@@ -25,9 +25,34 @@ def test_compound_markers_beat_their_parts():
     assert levels.classify("Manager, Forward Deployed Engineering") == "manager"
 
 
-def test_unmarked_titles_are_mid_not_a_guess():
-    assert levels.classify("AI Engineer - FDE (Forward Deployed Engineer)") == "mid"
-    assert levels.classify("") == "unspecified"
+def test_explicit_mid_markers():
+    assert levels.classify("Mid-Level Software Engineer") == "mid"
+    assert levels.classify("Mid Level Engineer") == "mid"
+    assert levels.classify("Software Engineer II") == "mid"
+    assert levels.classify("Software Engineer 2") == "mid"
+    assert levels.classify("Software Engineer (Mid)") == "mid"
+    assert levels.is_stated(levels.classify("Mid-Level Software Engineer")) is True
+
+
+def test_unmarked_titles_are_unspecified_not_mid():
+    for title in (
+        "AI Engineer - FDE (Forward Deployed Engineer)",
+        "Software Engineer",
+        "Developer",
+        "Backend Engineer",
+        "Solutions Architect",
+        "Engineer, Level 62",
+        "Nurse",
+        "Barista",
+        "Zookeeper",
+        "Account Executive - Mid Market",
+        "Mid-Market Sales Representative",
+        "   ",
+        "",
+    ):
+        lvl = levels.classify(title)
+        assert lvl == "unspecified", f"{title!r} -> {lvl!r}"
+        assert levels.is_stated(lvl) is False
 
 
 def test_repeated_band_is_one_data_point_not_many():
@@ -61,6 +86,7 @@ def test_level_steps_follow_the_ladder_order():
     by_level = {
         "mid": {"typical": {"min": 100.0, "max": 200.0}},
         "senior": {"typical": {"min": 150.0, "max": 250.0}},
+        "unspecified": {"typical": {"min": 120.0, "max": 220.0}},
     }
     steps = levels.level_steps(by_level)
     assert len(steps) == 1

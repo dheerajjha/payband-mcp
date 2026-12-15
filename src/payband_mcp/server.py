@@ -514,7 +514,9 @@ def job_openings(
     if with_pay_only:
         hits = [p for p in hits if p["pay"]]
     for p in hits[:limit]:
-        p["level"] = levels.classify(p["title"])
+        lvl = levels.classify(p["title"])
+        p["level"] = lvl
+        p["level_stated"] = levels.is_stated(lvl)
         p.pop("_detail", None)
     return {
         "company": company,
@@ -601,6 +603,9 @@ def pay_bands(
     })
 
     by_level = _level_breakdown(priced)
+    level_unstated_count = sum(
+        1 for p in priced if not levels.is_stated(levels.classify(p["title"]))
+    )
     markets, fx_meta = _by_market(
         [p for p in base_pay if p["pay"] and p["pay"]["interval"] == interval],
         currency,
@@ -620,7 +625,8 @@ def pay_bands(
         "other_currencies_present": other_cur,
         "other_intervals_present": other_int,
         "publishes_no_range": [
-            {"title": p["title"], "level": levels.classify(p["title"]),
+            {"title": p["title"], "level": (lvl := levels.classify(p["title"])),
+             "level_stated": levels.is_stated(lvl),
              "location": p["location"], "url": p["url"]}
             for p in silent[:15]
         ],
@@ -630,6 +636,9 @@ def pay_bands(
         # figures above rather than assumed annual, and counted here so that
         # leaving them out is visible instead of silent.
         "interval_unstated_count": len(unstated),
+        # Priced postings whose title carried no seniority marker. Kept visible
+        # under by_level["unspecified"] rather than folded into "mid" or dropped.
+        "level_unstated_count": level_unstated_count,
         "on_target_earnings_excluded": [
             {"title": p["title"], "published": p["pay"]["min"],
              "currency": p["pay"]["currency"], "url": p["url"]}
@@ -763,6 +772,7 @@ def market_rate(
         row = {
             "company": company,
             "level": chosen,
+            "level_stated": levels.is_stated(chosen),
             "typical": band["typical"],
             "currency": currency,
             # Without this a caller cannot tell 200,000/year from 130/hour,
