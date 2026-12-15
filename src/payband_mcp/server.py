@@ -19,7 +19,7 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from . import ats, fx, http, levels, parse
+from . import ats, fx, http, jurisdictions, levels, parse
 
 from . import __version__
 
@@ -585,6 +585,9 @@ def pay_bands(
         else []
     )
     silent = [p for p in base_pay if not p["pay"] and p.get("pay_known", True)]
+    silent_classified = [
+        (p, jurisdictions.classify(p.get("location"))) for p in silent
+    ]
     # Boards that hide pay behind a second request are only checked up to
     # max_lookups. Counting the rest as "publishes nothing" would be a claim
     # about the employer that we never actually tested.
@@ -621,10 +624,20 @@ def pay_bands(
         "other_intervals_present": other_int,
         "publishes_no_range": [
             {"title": p["title"], "level": levels.classify(p["title"]),
-             "location": p["location"], "url": p["url"]}
-            for p in silent[:15]
+             "location": p["location"], "jurisdiction": j["jurisdiction"],
+             "range_required": j["status"], "url": p["url"]}
+            for p, j in silent_classified[:15]
         ],
         "no_range_count": len(silent),
+        "no_range_where_required": sum(
+            1 for _, j in silent_classified if j["status"] == "required"
+        ),
+        "no_range_where_not_required": sum(
+            1 for _, j in silent_classified if j["status"] == "not_required"
+        ),
+        "no_range_jurisdiction_unknown": sum(
+            1 for _, j in silent_classified if j["status"] == "unknown"
+        ),
         "not_checked_count": len(unchecked),
         # Published a band, did not say what period it covers. Left out of the
         # figures above rather than assumed annual, and counted here so that

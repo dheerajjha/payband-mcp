@@ -1,0 +1,308 @@
+[
+  {
+    "id": "US-CO",
+    "name": "Colorado, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2021-01-01",
+    "law": "Colorado Equal Pay for Equal Work Act",
+    "names": ["Colorado"],
+    "us_state_code": "CO",
+    "cities": ["Denver", "Boulder", "Colorado Springs"]
+  },
+  {
+    "id": "US-CA",
+    "name": "California, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2023-01-01",
+    "law": "California SB 1162",
+    "names": ["California"],
+    "us_state_code": "CA",
+    "cities": [
+      "San Francisco", "Los Angeles", "San Jose", "San Diego", "Mountain View",
+      "Palo Alto", "Menlo Park", "Sunnyvale", "Santa Clara", "San Mateo",
+      "Oakland", "Redwood City", "Cupertino", "Santa Monica", "Irvine",
+      "Sacramento", "San Ramon", "Pleasanton", "Bay Area"
+    ]
+  },
+  {
+    "id": "US-WA",
+    "name": "Washington, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2023-01-01",
+    "law": "Washington ESSB 5761",
+    "names": ["Washington State"],
+    "us_state_code": "WA",
+    "cities": ["Seattle", "Bellevue", "Redmond", "Kirkland", "Tacoma", "Spokane"]
+  },
+  {
+    "id": "US-NY",
+    "name": "New York, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2023-09-17",
+    "law": "New York Labor Law 194-b",
+    "names": ["New York"],
+    "us_state_code": "NY",
+    "cities": ["New York City", "NYC", "Brooklyn", "Manhattan", "Buffalo", "Rochester"]
+  },
+  {
+    "id": "US-HI",
+    "name": "Hawaii, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2024-01-01",
+    "law": "Hawaii SB 1057",
+    "names": ["Hawaii"],
+    "us_state_code": "HI",
+    "cities": ["Honolulu"]
+  },
+  {
+    "id": "US-DC",
+    "name": "District of Columbia, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2024-06-30",
+    "law": "DC Wage Transparency Omnibus Amendment Act",
+    "names": ["District of Columbia", "Washington, D.C.", "Washington, DC", "Washington DC"],
+    "us_state_code": "DC",
+    "cities": []
+  },
+  {
+    "id": "US-MD",
+    "name": "Maryland, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2024-10-01",
+    "law": "Maryland Wage Range Transparency Act",
+    "names": ["Maryland"],
+    "us_state_code": "MD",
+    "cities": ["Baltimore", "Bethesda", "Rockville"]
+  },
+  {
+    "id": "US-IL",
+    "name": "Illinois, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2025-01-01",
+    "law": "Illinois HB 3129",
+    "names": ["Illinois"],
+    "us_state_code": "IL",
+    "cities": ["Chicago", "Evanston", "Naperville"]
+  },
+  {
+    "id": "US-MN",
+    "name": "Minnesota, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2025-01-01",
+    "law": "Minnesota SF 3852",
+    "names": ["Minnesota"],
+    "us_state_code": "MN",
+    "cities": ["Minneapolis", "Saint Paul", "St. Paul"]
+  },
+  {
+    "id": "US-NJ",
+    "name": "New Jersey, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2025-06-01",
+    "law": "New Jersey S2310",
+    "names": ["New Jersey"],
+    "us_state_code": "NJ",
+    "cities": ["Newark", "Jersey City", "Hoboken", "Princeton"]
+  },
+  {
+    "id": "US-VT",
+    "name": "Vermont, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2025-07-01",
+    "law": "Vermont H.704",
+    "names": ["Vermont"],
+    "us_state_code": "VT",
+    "cities": ["Burlington"]
+  },
+  {
+    "id": "US-MA",
+    "name": "Massachusetts, US",
+    "country": "US",
+    "required": true,
+    "effective_date": "2025-10-29",
+    "law": "Massachusetts Frances Perkins Workplace Equity Act",
+    "names": ["Massachusetts"],
+    "us_state_code": "MA",
+    "cities": ["Boston", "Somerville", "Waltham"]
+  },
+  {
+    "id": "CA-BC",
+    "name": "British Columbia, Canada",
+    "country": "CA",
+    "required": true,
+    "effective_date": "2023-11-01",
+    "law": "British Columbia Pay Transparency Act",
+    "names": ["British Columbia"],
+    "ca_province_code": "BC",
+    "cities": ["Vancouver", "Victoria", "Burnaby"]
+  },
+  {
+    "id": "CA-ON",
+    "name": "Ontario, Canada",
+    "country": "CA",
+    "required": true,
+    "effective_date": "2026-01-01",
+    "law": "Ontario Working for Workers Four Act",
+    "names": ["Ontario"],
+    "ca_province_code": "ON",
+    "cities": ["Toronto", "Ottawa", "Waterloo", "Mississauga", "Kitchener"]
+  },
+  {
+    "id": "US-TX",
+    "name": "Texas, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Texas"],
+    "us_state_code": "TX",
+    "cities": ["Austin", "Dallas", "Houston", "San Antonio", "Plano"]
+  },
+  {
+    "id": "US-FL",
+    "name": "Florida, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Florida"],
+    "us_state_code": "FL",
+    "cities": ["Miami", "Tampa", "Orlando", "Jacksonville"]
+  },
+  {
+    "id": "US-GA",
+    "name": "Georgia, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": [],
+    "us_state_code": "GA",
+    "cities": ["Atlanta"]
+  },
+  {
+    "id": "US-NC",
+    "name": "North Carolina, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["North Carolina"],
+    "us_state_code": "NC",
+    "cities": ["Raleigh", "Charlotte", "Durham"]
+  },
+  {
+    "id": "US-VA",
+    "name": "Virginia, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Virginia"],
+    "us_state_code": "VA",
+    "cities": ["Reston", "McLean", "Tysons"]
+  },
+  {
+    "id": "US-PA",
+    "name": "Pennsylvania, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Pennsylvania"],
+    "us_state_code": "PA",
+    "cities": ["Philadelphia", "Pittsburgh"]
+  },
+  {
+    "id": "US-AZ",
+    "name": "Arizona, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Arizona"],
+    "us_state_code": "AZ",
+    "cities": ["Phoenix", "Scottsdale", "Tempe"]
+  },
+  {
+    "id": "US-UT",
+    "name": "Utah, US",
+    "country": "US",
+    "required": false,
+    "effective_date": null,
+    "names": ["Utah"],
+    "us_state_code": "UT",
+    "cities": ["Salt Lake City", "Lehi"]
+  },
+  {
+    "id": "IN",
+    "name": "India",
+    "country": "IN",
+    "required": false,
+    "effective_date": null,
+    "names": ["India"],
+    "cities": [
+      "Bengaluru", "Bangalore", "Hyderabad", "Mumbai", "Pune",
+      "Chennai", "Gurugram", "Gurgaon", "Noida", "New Delhi", "Delhi", "Kolkata"
+    ]
+  },
+  {
+    "id": "SG",
+    "name": "Singapore",
+    "country": "SG",
+    "required": false,
+    "effective_date": null,
+    "names": ["Singapore"],
+    "cities": []
+  },
+  {
+    "id": "GB",
+    "name": "United Kingdom",
+    "country": "GB",
+    "required": false,
+    "effective_date": null,
+    "names": ["United Kingdom", "England", "Scotland", "Wales"],
+    "country_code": "UK",
+    "cities": ["London", "Manchester", "Edinburgh", "Bristol"]
+  },
+  {
+    "id": "AU",
+    "name": "Australia",
+    "country": "AU",
+    "required": false,
+    "effective_date": null,
+    "names": ["Australia"],
+    "cities": ["Sydney", "Melbourne", "Brisbane", "Perth"]
+  },
+  {
+    "id": "JP",
+    "name": "Japan",
+    "country": "JP",
+    "required": false,
+    "effective_date": null,
+    "names": ["Japan"],
+    "cities": ["Tokyo", "Osaka"]
+  },
+  {
+    "id": "KR",
+    "name": "South Korea",
+    "country": "KR",
+    "required": false,
+    "effective_date": null,
+    "names": ["South Korea", "Republic of Korea"],
+    "cities": ["Seoul"]
+  },
+  {
+    "id": "IL",
+    "name": "Israel",
+    "country": "IL",
+    "required": false,
+    "effective_date": null,
+    "names": ["Israel"],
+    "cities": ["Tel Aviv", "Jerusalem", "Haifa"]
+  }
+]
