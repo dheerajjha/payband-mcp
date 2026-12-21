@@ -146,6 +146,9 @@ _LOW_SIGNAL = {
     "give", "given", "does", "doing", "have", "has", "had", "was", "were",
 }
 _MAX_PROBES = 4
+# Short acronyms that are highly distinctive Blind topic keywords even though
+# they are three characters or fewer.
+_SHORT_ACRONYMS = {"rto", "wfh", "wlb", "rsu", "tc", "pip", "esp"}
 
 
 def _probe_terms(question: str, company: str, topics: list[str]) -> list[str]:
@@ -162,7 +165,10 @@ def _probe_terms(question: str, company: str, topics: list[str]) -> list[str]:
         terms.append(topic)
 
     skip = set(_keywords(company)) | _LOW_SIGNAL
-    rest = [w for w in set(_keywords(question)) if w not in skip and len(w) > 3]
+    rest = [
+        w for w in set(_keywords(question))
+        if w not in skip and (len(w) > 3 or w in _SHORT_ACRONYMS)
+    ]
     for word in sorted(rest, key=len, reverse=True):
         if word not in terms:
             terms.append(word)
