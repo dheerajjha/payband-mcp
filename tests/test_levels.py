@@ -25,9 +25,17 @@ def test_compound_markers_beat_their_parts():
     assert levels.classify("Manager, Forward Deployed Engineering") == "manager"
 
 
-def test_unmarked_titles_are_mid_not_a_guess():
-    assert levels.classify("AI Engineer - FDE (Forward Deployed Engineer)") == "mid"
+def test_unmarked_titles_are_unspecified_not_mid():
+    assert levels.classify("AI Engineer - FDE (Forward Deployed Engineer)") == "unspecified"
+    assert levels.classify("Software Engineer") == "unspecified"
+    assert levels.classify("Barista") == "unspecified"
     assert levels.classify("") == "unspecified"
+    assert levels.classify("   ") == "unspecified"
+
+
+def test_explicit_mid_markers_are_mid():
+    assert levels.classify("Mid-level Software Engineer") == "mid"
+    assert levels.classify("Intermediate Backend Engineer") == "mid"
 
 
 def test_repeated_band_is_one_data_point_not_many():

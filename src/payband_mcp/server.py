@@ -515,6 +515,7 @@ def job_openings(
         hits = [p for p in hits if p["pay"]]
     for p in hits[:limit]:
         p["level"] = levels.classify(p["title"])
+        p["level_stated"] = p["level"] != "unspecified"
         p.pop("_detail", None)
     return {
         "company": company,
@@ -600,7 +601,9 @@ def pay_bands(
         if p["pay"]["interval"] is not None and p["pay"]["interval"] != interval
     })
 
-    by_level = _level_breakdown(priced)
+    level_unstated = [p for p in priced if levels.classify(p["title"]) == "unspecified"]
+    leveled = [p for p in priced if levels.classify(p["title"]) != "unspecified"]
+    by_level = _level_breakdown(leveled)
     markets, fx_meta = _by_market(
         [p for p in base_pay if p["pay"] and p["pay"]["interval"] == interval],
         currency,
@@ -621,6 +624,7 @@ def pay_bands(
         "other_intervals_present": other_int,
         "publishes_no_range": [
             {"title": p["title"], "level": levels.classify(p["title"]),
+             "level_stated": levels.classify(p["title"]) != "unspecified",
              "location": p["location"], "url": p["url"]}
             for p in silent[:15]
         ],
@@ -630,6 +634,9 @@ def pay_bands(
         # figures above rather than assumed annual, and counted here so that
         # leaving them out is visible instead of silent.
         "interval_unstated_count": len(unstated),
+        # Published a band, but the title carried no seniority marker. Excluded
+        # from `by_level` rather than reported as mid.
+        "level_unstated_count": len(level_unstated),
         "on_target_earnings_excluded": [
             {"title": p["title"], "published": p["pay"]["min"],
              "currency": p["pay"]["currency"], "url": p["url"]}

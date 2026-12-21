@@ -276,7 +276,7 @@ def test_an_unstated_interval_does_not_outvote_a_stated_one(monkeypatch):
         _priced("AI Engineer", 1_200_000, 1_600_000, None),
         _priced("Field Service Engineer", 240_000, 360_000, None),
         _priced("Tech Lead", 2_000_000, 3_500_000, "year"),
-        _priced("DevOps Engineer", 1_500_000, 2_500_000, "year"),
+        _priced("Senior DevOps Engineer", 1_500_000, 2_500_000, "year"),
     ])
     assert out["interval"] == "year"
     assert sum(b["postings"] for b in out["by_level"].values()) == 2
@@ -320,10 +320,22 @@ def test_bands_still_report_when_no_posting_states_an_interval(monkeypatch):
     would throw away the only pay a whole market publishes.
     """
     out = _bands(monkeypatch, [
-        _priced("Frontend Engineer", 800_000, 1_500_000, None),
-        _priced("Backend Lead", 1_200_000, 2_000_000, None),
+        _priced("Mid-level Frontend Engineer", 800_000, 1_500_000, None),
+        _priced("Senior Backend Lead", 1_200_000, 2_000_000, None),
     ])
     assert out["interval"] is None
     assert sum(b["postings"] for b in out["by_level"].values()) == 2
     # Not left out of anything, so nothing to count as left out.
     assert out["interval_unstated_count"] == 0
+
+
+def test_level_unstated_postings_are_not_reported_as_mid(monkeypatch):
+    out = _bands(monkeypatch, [
+        _priced("Software Engineer", 800_000, 1_500_000, "year"),
+        _priced("Backend Engineer", 900_000, 1_600_000, "year"),
+        _priced("Senior Software Engineer", 1_500_000, 2_500_000, "year"),
+    ])
+    assert out["level_unstated_count"] == 2
+    assert "mid" not in out["by_level"]
+    assert set(out["by_level"]) == {"senior"}
+    assert out["by_level"]["senior"]["postings"] == 1
