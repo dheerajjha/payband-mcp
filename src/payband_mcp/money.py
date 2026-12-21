@@ -177,6 +177,7 @@ _RANGE = re.compile(
 )
 
 _EURO_THOUSANDS = re.compile(r"^\d{1,3}(?:\.\d{3})+$")
+_EURO_DECIMAL = re.compile(r"^\d{1,3}(?:\.\d{3})+,\d+$")
 _COMMA_DECIMAL = re.compile(r"^\d+,\d{1,2}$")
 
 
@@ -185,7 +186,9 @@ def _to_float(raw: str) -> float | None:
     text = raw.strip().rstrip(".,")
     if not text:
         return None
-    if _EURO_THOUSANDS.match(text):          # 65.000 -> 65000
+    if _EURO_DECIMAL.match(text):            # 65.000,50 -> 65000.50
+        text = text.replace(".", "").replace(",", ".")
+    elif _EURO_THOUSANDS.match(text):        # 65.000 -> 65000
         text = text.replace(".", "")
     elif _COMMA_DECIMAL.match(text):         # 65,50 -> 65.50
         text = text.replace(",", ".")

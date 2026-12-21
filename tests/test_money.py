@@ -164,3 +164,12 @@ def test_ambiguous_or_missing_location_keeps_usd():
     assert parse("Salary range $120,000 - $150,000", location="")["currency"] == "USD"
     pay = parse("Salary range $120,000 - $150,000", location="Toronto / Sydney")
     assert pay["currency"] == "USD"
+
+
+def test_european_thousands_with_decimal_comma():
+    assert band("Base salary 65.000,50 - 90.000,00 EUR annually") == (
+        65000.5, 90000.0, "EUR", "year"
+    )
+    assert band("Salary \u20ac65.000,50 per year") == (
+        65000.5, 65000.5, "EUR", "year"
+    )
