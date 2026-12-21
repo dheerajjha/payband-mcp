@@ -2,6 +2,13 @@
 
 Notable changes per release. Dates are UTC.
 
+## 0.14.0 — 2026-12-22
+
+- **Unmarked titles are no longer reported as `mid`.** ([#30](https://github.com/dheerajjha/payband-mcp/issues/30))
+  - `levels.classify()` now returns `unspecified` when a title carries no explicit seniority marker; `mid` is returned only for explicit markers (`Mid-level`, `Intermediate`, `mid`).
+  - Each posting returned by `job_openings` and each `publishes_no_range` entry carries `level_stated: bool`.
+  - `pay_bands` excludes unmarked postings from `by_level` and reports `level_unstated_count`, mirroring `interval_unstated_count`, so a modal band is never presented as "mid" when it was only the unclassified bucket.
+
 ## 0.13.0 — 2026-11-08
 
 - **Keka boards are reachable.**

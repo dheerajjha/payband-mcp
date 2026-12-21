@@ -28,6 +28,7 @@ _RULES: list[tuple[str, re.Pattern[str]]] = [
     ("staff", re.compile(r"\b(sr\.?|senior)[\s,]+staff\b|\bstaff\b", re.I)),
     ("lead", re.compile(r"\b(lead|tech lead|tl)\b", re.I)),
     ("manager", re.compile(r"\b(manager|mgr|head of)\b", re.I)),
+    ("mid", re.compile(r"\b(mid|mid[- ]?level|intermediate)\b", re.I)),
     ("senior", re.compile(r"\b(sr\.?|senior)\b|\b(iii|3)\b", re.I)),
     ("junior", re.compile(r"\b(jr\.?|junior|associate|entry[- ]level|\bi\b|\b1\b)\b", re.I)),
 ]
@@ -44,7 +45,7 @@ ORDER = [
 
 
 def classify(title: str) -> str:
-    """Seniority marker in a title, or 'mid' when a title carries none.
+    """Seniority marker in a title, or 'unspecified' when it carries none.
 
     Caveat worth passing on to whoever reads the output: some IC titles
     contain a seniority word that is really part of the role name --
@@ -52,12 +53,12 @@ def classify(title: str) -> str:
     but classifies as `manager` here. The titles are always returned
     alongside, so the mistake is visible rather than silent.
     """
-    if not title:
+    if not title or not title.strip():
         return "unspecified"
     for level, pattern in _RULES:
         if pattern.search(title):
             return level
-    return "mid"
+    return "unspecified"
 
 
 def _round(value: float) -> float:
