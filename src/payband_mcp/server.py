@@ -268,11 +268,22 @@ def read_post(url: str, max_comments: int = 40) -> dict[str, Any]:
     Returns the body, Blind's own AI summary of the comment thread, and the
     comments with each commenter's employer -- which is how you weigh a claim
     (an answer from someone at the company differs from a passer-by).
+
+    `comments` holds the top-level comments with replies nested under them.
+    `comments_returned` is the number of top-level comments returned and
+    `comments_truncated` is true when the post had more roots than
+    `max_comments`. `comment_count` comes from Blind's schema block and counts
+    all replies, so it is not directly comparable to `comments_returned`;
+    raise `max_comments` when `comments_truncated` is true and the full
+    discussion matters.
     """
     if "/post/" not in url:
         raise ValueError("Expected a Blind post URL containing /post/.")
     post = parse.parse_post(http.fetch(url))
-    post["comments"] = post["comments"][:max_comments]
+    all_comments = post["comments"]
+    post["comments"] = all_comments[:max_comments]
+    post["comments_returned"] = len(post["comments"])
+    post["comments_truncated"] = len(all_comments) > max_comments
     return post
 
 
