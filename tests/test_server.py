@@ -327,3 +327,22 @@ def test_bands_still_report_when_no_posting_states_an_interval(monkeypatch):
     assert sum(b["postings"] for b in out["by_level"].values()) == 2
     # Not left out of anything, so nothing to count as left out.
     assert out["interval_unstated_count"] == 0
+
+
+def test_read_post_reports_truncation(monkeypatch):
+    import gzip
+    from pathlib import Path
+
+    fixture = Path("tests/fixtures/acme_post.html.gz")
+    html = gzip.decompress(fixture.read_bytes()).decode("utf-8")
+    monkeypatch.setattr(server.http, "fetch", lambda url: html)
+
+    full = server.read_post("https://www.teamblind.com/post/x", max_comments=40)
+    assert full["comments_truncated"] is False
+    assert full["comments_returned"] == len(full["comments"])
+
+    short = server.read_post("https://www.teamblind.com/post/x", max_comments=2)
+    assert len(short["comments"]) == 2
+    assert short["comments_returned"] == 2
+    assert short["comments_truncated"] is True
+    assert short["comment_count"] == 9
