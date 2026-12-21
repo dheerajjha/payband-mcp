@@ -59,6 +59,14 @@ def test_probe_terms_lead_with_a_matched_topic():
     assert terms[0] == "india"
 
 
+def test_probe_terms_keep_distinctive_short_acronyms():
+    # Regression: "rto" was dropped by the length filter and "policy" by the
+    # low-signal filter, leaving no probes for a common RTO question.
+    assert "rto" in server._probe_terms("what is the rto policy", "Acme", [])
+    assert "wfh" in server._probe_terms("is wfh allowed", "Acme", [])
+    assert "rto" in server._probe_terms("what is the rto policy", "Acme", ["rto"])
+
+
 def test_referral_posts_are_dropped():
     assert server._is_junk({"title": "Looking for referrals urgently"})
     assert server._is_junk({"title": "Laid off, 7 yoe frontend. Need referral"})
