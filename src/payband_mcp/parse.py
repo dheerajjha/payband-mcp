@@ -10,6 +10,7 @@ reading.
 
 from __future__ import annotations
 
+from datetime import datetime
 import json
 import re
 from typing import Any
@@ -119,11 +120,20 @@ def _card(block: str) -> dict[str, Any] | None:
     name = (title.group(1) if title else tokens[0] if tokens else "").strip()
     preview = max((t for t in tokens if t.strip() != name), key=len, default="").strip()
 
+    date_match = re.search(r'title="([A-Z][a-z]{2} \d{1,2}, \d{4})"', block)
+    published = None
+    if date_match:
+        try:
+            published = datetime.strptime(date_match.group(1), "%b %d, %Y").strftime("%Y-%m-%d")
+        except ValueError:
+            published = None
+
     return {
         "title": name,
         "url": "https://www.teamblind.com" + href.group(1),
         "channel": channel.group(1) if channel else None,
         "preview": preview[:400],
+        "published": published,
         "likes": int(counts[-3]) if len(counts) >= 3 else None,
         "comments": int(counts[-2]) if len(counts) >= 2 else None,
         "views": int(counts[-1]) if counts else None,

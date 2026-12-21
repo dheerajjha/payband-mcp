@@ -327,3 +327,36 @@ def test_bands_still_report_when_no_posting_states_an_interval(monkeypatch):
     assert sum(b["postings"] for b in out["by_level"].values()) == 2
     # Not left out of anything, so nothing to count as left out.
     assert out["interval_unstated_count"] == 0
+
+
+def test_listing_cards_carry_published_date():
+    import gzip
+    from pathlib import Path
+    from payband_mcp import parse
+
+    html = gzip.decompress(Path("tests/fixtures/acme_company.html.gz").read_bytes()).decode("utf-8")
+    cards = parse.parse_listing(html)
+    assert cards[0]["published"] == "2026-03-31"
+    assert all(c["published"] for c in cards)
+
+
+def test_research_prefers_newer_thread_for_equal_keyword_match(monkeypatch):
+    from datetime import date
+
+    today = date(2026, 12, 22)
+    words = set(server._keywords("maternity leave policy"))
+    old = {"title": "Maternity leave", "preview": "old policy", "published": "2021-07-04"}
+    new = {"title": "Maternity leave", "preview": "new policy", "published": "2026-04-01"}
+    assert server._research_score(new, words, today) > server._research_score(old, words, today)
+
+    monkeypatch.setattr(server, "_today", lambda: today)
+    monkeypatch.setattr(server, "_resolve", lambda company: "Acme")
+    monkeypatch.setattr(server, "company_topics", lambda company: {"topics": []})
+    monkeypatch.setattr(server, "_probe_terms", lambda *args: ["leave"])
+    old_card = dict(old, url="https://www.teamblind.com/post/old")
+    new_card = dict(new, url="https://www.teamblind.com/post/new")
+    monkeypatch.setattr(server, "find", lambda *args, **kwargs: {"posts": [old_card, new_card]})
+    monkeypatch.setattr(server, "read_post", lambda url: {"url": url, "published": "", "comments": []})
+
+    result = server.research("Acme", "maternity leave policy")
+    assert result["threads"][0]["url"].endswith("/new")

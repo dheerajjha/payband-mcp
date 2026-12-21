@@ -14,6 +14,7 @@ import argparse
 import os
 import sys
 import re
+from datetime import date
 from functools import lru_cache
 from typing import Any
 
@@ -317,6 +318,40 @@ def find(
     }
 
 
+def _today() -> date:
+    return date.today()
+
+
+def _recency_bonus(published: str | None, today: date | None = None) -> int:
+    """Small tie-breaking bonus for newer threads; keyword match still leads."""
+    if not published:
+        return 0
+    try:
+        pub = date.fromisoformat(str(published)[:10])
+    except ValueError:
+        return 0
+    today = today or _today()
+    years = (today - pub).days / 365.25
+    if years <= 1:
+        return 3
+    if years <= 2:
+        return 2
+    if years <= 4:
+        return 1
+    return 0
+
+
+def _research_score(
+    card: dict[str, Any], words: set[str], today: date | None = None
+) -> int:
+    title = set(_keywords(card.get("title") or ""))
+    preview = set(_keywords(card.get("preview") or ""))
+    base = 3 * len(words & title) + len(words & preview)
+    if base:
+        base += _recency_bonus(card.get("published"), today)
+    return base + (2 if base and card.get("_specific") else 0)
+
+
 @blind_tool()
 def research(company: str, question: str, max_posts: int = 4) -> dict[str, Any]:
     """Answer a question about a company by pulling the most relevant threads.
@@ -354,12 +389,8 @@ def research(company: str, question: str, max_posts: int = 4) -> dict[str, Any]:
     if not cards:  # no keyword matched anything; fall back to recent posts
         cards = [c for c in company_posts(name, limit=60)["posts"] if not _is_junk(c)]
 
-    def score(card: dict[str, Any]) -> int:
-        title = set(_keywords(card.get("title") or ""))
-        preview = set(_keywords(card.get("preview") or ""))
-        base = 3 * len(words & title) + len(words & preview)
-        return base + (2 if base and card.get("_specific") else 0)
-
+    today = _today()
+    score = lambda card: _research_score(card, words, today)
     ranked = sorted(cards, key=score, reverse=True)
     chosen = [c for c in ranked if score(c) > 0][:max_posts] or ranked[:max_posts]
 
